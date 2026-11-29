@@ -8,15 +8,14 @@ const { memoryStore } = require('../lib/store');
 const { consoleMailer } = require('../lib/mail');
 
 const store = memoryStore();
-const DEMO = process.env.DEMO_MODE === '1'; // 시연 모드 미리보기: DEMO_MODE=1 npm run dev
 const app = createApp({
   store, mail: consoleMailer(),
   enqueue: async (job) => setImmediate(() => app.runJob(job)),
-  cfg: { emailDomain: 'khu.ac.kr', secret: 'dev-secret', adminPassword: process.env.ADMIN_PASSWORD || 'admin', siteUrl: 'http://localhost:3000', secureCookie: false, dev: true, demo: DEMO },
+  cfg: { emailDomain: 'khu.ac.kr', secret: 'dev-secret', adminPassword: process.env.ADMIN_PASSWORD || 'admin', siteUrl: 'http://localhost:3000', secureCookie: false, dev: true },
 });
 // 가짜 신청자 30명 자동 생성 (SEED=0 이면 안 만듦)
 const SEED = process.env.SEED === undefined ? 30 : Number(process.env.SEED);
-if (SEED > 0 && !DEMO) require('./seed').seed(store, SEED);
+if (SEED > 0) require('./seed').seed(store, SEED);
 
 const WEB = path.join(__dirname, '..', 'public');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png' };
